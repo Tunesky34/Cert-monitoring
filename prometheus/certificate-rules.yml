@@ -1,0 +1,102 @@
+groups:
+  - name: certificate-expiry
+    interval: 15s
+    rules:
+      - alert: CertificateExpiry21Days
+        expr: (x509_cert_not_after - time()) / 86400 > 7 and (x509_cert_not_after - time()) / 86400 <= 21
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate expires within 21 days"
+          description: "Certificate {{ $labels.filepath }} ({{ $labels.subject_CN }}) has {{ printf \"%.1f\" $value }} days remaining."
+
+      - alert: CertificateExpiry7Days
+        expr: (x509_cert_not_after - time()) / 86400 > 1 and (x509_cert_not_after - time()) / 86400 <= 7
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate expires within 7 days"
+          description: "Certificate {{ $labels.filepath }} ({{ $labels.subject_CN }}) has {{ printf \"%.1f\" $value }} days remaining."
+
+      - alert: CertificateExpiry1Day
+        expr: (x509_cert_not_after - time()) / 86400 <= 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate expires within 1 day or is expired"
+          description: "Certificate {{ $labels.filepath }} ({{ $labels.subject_CN }}) has {{ printf \"%.1f\" $value }} days remaining."
+
+      - alert: EndpointCertificateExpiry21Days
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 > 7 and (probe_ssl_earliest_cert_expiry - time()) / 86400 <= 21
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTPS endpoint certificate expires within 21 days"
+          description: "Endpoint {{ $labels.instance }} has {{ printf \"%.1f\" $value }} days remaining."
+
+      - alert: EndpointCertificateExpiry7Days
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 > 1 and (probe_ssl_earliest_cert_expiry - time()) / 86400 <= 7
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTPS endpoint certificate expires within 7 days"
+          description: "Endpoint {{ $labels.instance }} has {{ printf \"%.1f\" $value }} days remaining."
+
+      - alert: EndpointCertificateExpiry1Day
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 <= 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTPS endpoint certificate expires within 1 day or is expired"
+          description: "Endpoint {{ $labels.instance }} has {{ printf \"%.1f\" $value }} days remaining."
+
+      - alert: EndpointProbeFailed
+        expr: probe_success{job="blackbox-https"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTPS endpoint probe failed"
+          description: "The HTTPS probe for {{ $labels.instance }} has failed for at least one minute."
+
+      - alert: CertificateExpired
+        expr: x509_cert_not_after < time()
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate has expired"
+          description: "Certificate {{ $labels.filepath }} ({{ $labels.subject_CN }}) is expired."
+
+      - alert: CertificateExporterDown
+        expr: up{job="certificate-files"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate file exporter is unavailable"
+          description: "Prometheus cannot scrape the certificate file exporter."
+
+      - alert: CertificateSourceUnhealthy
+        expr: x509_source_up{source_kind="file"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate file source is unhealthy"
+          description: "The certificate exporter file source {{ $labels.source_name }} is unhealthy."
+
+      - alert: CertificateSourceReadErrors
+        expr: increase(x509_source_errors_total{source_kind="file"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate file source reported a read or parse error"
+          description: "The certificate exporter file source {{ $labels.source_name }} reported reason {{ $labels.reason }}."

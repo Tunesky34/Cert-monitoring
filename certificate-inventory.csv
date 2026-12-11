@@ -1,0 +1,7 @@
+id,scope,endpoint,certificate_file,renewal_owner,renewal_method,lab_notes
+public-web,public,https://www.example.com,blackbox TLS probe,Web/platform owner,Certbot with ACME HTTP-01 or DNS-01,Example domain only; replace with an owned public hostname
+s3-storage,internal,https://s3.lab.invalid,/certs/s3-storage.pem,Storage/platform owner,Vault PKI with the S3 service reload procedure,Placeholder hostname and certificate path
+vault,internal,https://vault.service.lab.invalid,/certs/vault.pem,Secrets/platform owner,Vault PKI; renew through the approved Vault role and reload procedure,Placeholder hostname and certificate path
+consul,internal,https://consul.service.lab.invalid,/certs/consul.pem,Service-discovery owner,Vault PKI via the Consul agent certificate workflow,Placeholder hostname and certificate path
+nomad,internal,https://nomad.service.lab.invalid,/certs/nomad.pem,Compute/platform owner,Vault PKI via the Nomad agent certificate workflow,Placeholder hostname and certificate path
+demo-web,lab,https://demo-web:8443,/certs/demo-short-lived.crt,Monitoring lab owner,Manual OpenSSL renewal using make cert-demo-fix,Synthetic self-signed endpoint monitored in this Compose stack

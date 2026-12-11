@@ -1,0 +1,6 @@
+- targets:
+    - https://demo-web:8443
+  labels:
+    owner: monitoring-lab
+    renewal_method: manual
+    probe_module: https_demo
