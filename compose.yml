@@ -31,7 +31,7 @@ services:
       - mattermost-plugins:/mattermost/plugins
       - mattermost-client-plugins:/mattermost/client/plugins
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8065/api/v4/system/ping >/dev/null"]
+      test: ["CMD", "/mattermost/bin/mattermost", "version"]
       interval: 10s
       timeout: 5s
       retries: 30
