@@ -22,6 +22,10 @@ Otherwise, the setup command creates `.env` with a placeholder; replace it and r
 configuration. The stack can run without a configured webhook, but notifications will not reach Mattermost
 until the URL is set.
 
+
+Open Mattermost at <http://127.0.0.1:48065> to create the lab team, account, channel, and incoming webhook. When
+you copy the generated webhook into `.env`, replace its browser-facing host with `mattermost`, for example:
+`http://mattermost:8065/hooks/your-generated-token`. Alertmanager uses the Compose service name to reach Mattermost.
 Open Grafana at <http://127.0.0.1:43000> (first login: `admin` / `admin`, then change the password), Prometheus at
 <http://127.0.0.1:49090>, and Alertmanager at <http://127.0.0.1:49093>. All published ports bind to loopback.
 The demo endpoint is available only on the Compose network.
